@@ -1,6 +1,6 @@
 """Build, run and read an EPA SWMM 5 model of the designed network.
 
-The engine is the official SWMM 5.2 solver shipped in the ``swmm-toolkit``
+The engine is the SWMM 5.2.4 solver as packaged in the ``swmm-toolkit``
 wheel (``swmm.toolkit.solver.swmm_run``).  Results are read from the text
 report (.rpt) summary tables, which SWMM always writes.
 
