@@ -1,15 +1,15 @@
 # sg-drainage-swmm
 
-**Screening-level surface-water drain design and check, following PUB's Code of Practice on Surface Water Drainage, on a SYNTHETIC catchment.**
+**Screening-level surface-water drain design and check, following PUB's Code of Practice on Surface Water Drainage (the COP), on a SYNTHETIC catchment.**
 
 > **Read this first.** This is a personal learning project. The catchment, levels and land use are invented. It is not a PUB-approved design, not a submission, and not professional engineering advice. Drain design in Singapore is done and endorsed by a Qualified Person / Professional Engineer under the COP and PUB's requirements. The COP itself is not redistributed here: it is referenced (see [docs/sources.md](docs/sources.md)).
 
 **In short**
 
-- **Built:** a rational-method design of 11 drain reaches for an invented 12.6 ha estate, checked in EPA SWMM 5.2, then stressed with heavier rain, a high tide and sea-level rise.
-- **Design:** all reaches meet the COP checks used, with almost no margin (utilisation 0.86 to 0.997). All 11 fail under the 100-year storm.
-- **SWMM peaks are 1.25 to 1.36 times the rational flows**, with 230 m3 of overtopping. This is not a fault in the COP. It depends on this project's storm shape and uncalibrated SWMM parameters: with 20-minute instead of 5-minute rainfall blocks the ratio is 0.97 to 1.23 and the overtopping 1 m3.
-- **Sea level:** with the outfall ground assumed at 4.0 m SHD, a 2.15 m rise on the highest predicted tide changes nothing for the design storm. That rests on the assumed level.
+- **Built:** a design of 11 drain reaches for an invented 12.6 ha estate by the COP's rational method (peak flow = runoff coefficient x rainfall intensity x area), checked in the drainage simulator EPA SWMM 5.2, then stressed with heavier rain, a high tide and sea-level rise.
+- **Design:** all reaches meet the COP checks used in the 10-year storm, with little or no margin: peak flow is 0.86 to 0.997 of the capacity left below the COP's 15% freeboard. 11 of 11 reaches fail those checks in the 100-year storm.
+- **SWMM peaks are 1.25 to 1.36 times the rational flows**, with 230 m3 of water overtopping the drains. This is not a fault in the COP. It depends on this project's storm shape and uncalibrated SWMM parameters: with 20-minute instead of 5-minute rainfall blocks the ratio is 0.97 to 1.23 and the overtopping 1 m3.
+- **Sea level:** with the outfall ground assumed at 4.0 m above Singapore Height Datum (SHD), a 2.15 m rise on the highest predicted tide changes nothing for the design storm. That rests on the assumed level.
 - **Main limits:** synthetic catchment, nothing calibrated, rainfall curves read off a chart, two months of tide predictions, no storm surge.
 
 <!-- README.md is generated from docs/README.template.md by scripts/run_all.py. Do not edit README.md by hand. -->
@@ -134,8 +134,8 @@ SWMM peaks are higher than the rational Qr in every reach (ratio 1.25 to 1.36). 
 | alternating block | 5 | 120 | 215.6 | 1.25 to 1.36 | 1.36 | 6 nodes, 230 m3 | 11 / 11 |
 | alternating block | 10 | 120 | 192.7 | 1.18 to 1.31 | 1.31 | 3 nodes, 144 m3 | 11 / 11 |
 | alternating block | 15 | 120 | 173.9 | 1.07 to 1.27 | 1.25 | 3 nodes, 47 m3 | 9 / 11 |
-| alternating block | 20 | 120 | 157.9 | 0.97 to 1.23 | 1.17 | 1 nodes, 1 m3 | 5 / 11 |
-| uniform at the outfall's rational intensity | 5 | 20 | 161.8 | 0.99 to 1.23 | 1.18 | 1 nodes, 0 m3 | 6 / 11 |
+| alternating block | 20 | 120 | 157.9 | 0.97 to 1.23 | 1.17 | 1 node, 1 m3 | 5 / 11 |
+| uniform at the outfall's rational intensity | 5 | 20 | 161.8 | 0.99 to 1.23 | 1.18 | 1 node, 0 m3 | 6 / 11 |
 
 The alternating-block storms all come from the same rainfall curve and differ only in block length. The last row is the rational method's own assumption, steady uniform rain for a duration equal to tc (COP Cl. 7.1.4), at the outfall's intensity. There SWMM gives 1.18 times the rational flow at the outfall and 0 m3 of overtopping. So in these runs the overtopping comes with the short peak block, and what is left of the gap at the outfall comes from SWMM turning more of the rain into runoff than the COP coefficients do. Every other SWMM overtopping volume in this README uses the 5-minute blocks, the most severe of these storms. The coarser rows are not better storms: a block longer than a reach's tc averages away the intensity that reach is designed for.
 
