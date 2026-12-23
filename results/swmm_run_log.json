@@ -1,8 +1,8 @@
 {
-  "n_runs": 360,
-  "max_abs_runoff_continuity_error_pct": 0.031,
-  "max_abs_routing_continuity_error_pct": 0.495,
-  "max_abs_continuity_error_pct": 0.495,
+  "n_runs": 365,
+  "max_abs_runoff_continuity_error_pct": 0.297,
+  "max_abs_routing_continuity_error_pct": 0.637,
+  "max_abs_continuity_error_pct": 0.637,
   "threshold_pct": 1.0,
   "runs": [
     {
@@ -14,6 +14,31 @@
       "name": "design_10yr_sandy_loam",
       "runoff": -0.03,
       "routing": -0.163
+    },
+    {
+      "name": "storm_shape_alternating_5min",
+      "runoff": -0.027,
+      "routing": -0.127
+    },
+    {
+      "name": "storm_shape_alternating_10min",
+      "runoff": -0.035,
+      "routing": -0.077
+    },
+    {
+      "name": "storm_shape_alternating_15min",
+      "runoff": -0.041,
+      "routing": -0.139
+    },
+    {
+      "name": "storm_shape_alternating_20min",
+      "runoff": -0.043,
+      "routing": -0.244
+    },
+    {
+      "name": "storm_shape_uniform_5min",
+      "runoff": -0.297,
+      "routing": -0.637
     },
     {
       "name": "greedy",

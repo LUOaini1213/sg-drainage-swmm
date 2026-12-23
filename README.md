@@ -4,13 +4,21 @@
 
 > **Read this first.** This is a personal learning project. The catchment, levels and land use are invented. It is not a PUB-approved design, not a submission, and not professional engineering advice. Drain design in Singapore is done and endorsed by a Qualified Person / Professional Engineer under the COP and PUB's requirements. The COP itself is not redistributed here: it is referenced (see [docs/sources.md](docs/sources.md)).
 
+**In short**
+
+- **Built:** a rational-method design of 11 drain reaches for an invented 12.6 ha estate, checked in EPA SWMM 5.2, then stressed with heavier rain, a high tide and sea-level rise.
+- **Design:** all reaches meet the COP checks used, with almost no margin (utilisation 0.86 to 0.997). All 11 fail under the 100-year storm.
+- **SWMM peaks are 1.25 to 1.36 times the rational flows**, with 230 m3 of overtopping. This is not a fault in the COP. It depends on this project's storm shape and uncalibrated SWMM parameters: with 20-minute instead of 5-minute rainfall blocks the ratio is 0.97 to 1.23 and the overtopping 1 m3.
+- **Sea level:** with the outfall ground assumed at 4.0 m SHD, a 2.15 m rise on the highest predicted tide changes nothing for the design storm. That rests on the assumed level.
+- **Main limits:** synthetic catchment, nothing calibrated, rainfall curves read off a chart, two months of tide predictions, no storm surge.
+
 <!-- README.md is generated from docs/README.template.md by scripts/run_all.py. Do not edit README.md by hand. -->
 
 ## What it does
 
 1. **Catchment.** A 12.6 ha synthetic residential estate: 11 sub-catchments, 11 open U-drain reaches (1020 m) along a road grid, one outfall. Runoff coefficients are area-weighted from the COP land-use classes (C = 0.64 to 0.91).
 2. **Rational-method design** per COP Clause 7: Qr = C I A / 360, IDF from COP Appendix 4 (digitised, see below), 10-year return period (Clause 7.1.3, catchment under 100 ha), tc = overland time + drain flow time iterated to a fixed point, and the smallest rectangular concrete section that meets Manning capacity with 15% freeboard, 1.0 to 3.0 m/s and Froude number at most 0.8.
-3. **Hydraulic check in EPA SWMM 5.2** (official engine via `swmm-toolkit`): the same network, dynamic-wave routing, a 120-minute alternating-block design storm built from the same IDF curve.
+3. **Hydraulic check in EPA SWMM 5.2** (the solver build packaged in `swmm-toolkit`): the same network, dynamic-wave routing, a 120-minute alternating-block design storm built from the same IDF curve.
 4. **Stress test:** the design sizes under a climate uplift (both ends of the range published for Singapore's Third National Climate Change Study) and under the 100-year storm; which reaches fail, the minimum upsizing that restores COP compliance, and what SWMM says about it.
 5. **Drawing-like outputs:** a plan with reach IDs and utilisation colours, and a long-section of the main drain.
 6. **Tide and sea-level rise at the outfall:** the free outfall is replaced by the published tide (MPA predictions) raised by official sea-level-rise figures (Third National Climate Change Study, PUB Code of Practice on Coastal Protection), for the design storm and every stress storm. It reports which reaches lose the COP freeboard, how far the backwater reaches, and screening-level responses: outfall level, drain upsizing, flap gate, pump and sump. See [Tide and sea-level rise](#tide-and-sea-level-rise-at-the-outfall).
@@ -26,8 +34,8 @@ All values below are generated from files in [`results/`](results/) by `scripts/
 | Max capacity utilisation (Qr / capacity at 0.85 D) | 0.997 (reach E1); range 0.856 to 0.997 |
 | Outfall design flow | 4.606 m3/s at tc = 18.6 min, I = 161.8 mm/hr, section 1.9 m x 1.2 m |
 | SWMM peak / rational Qr | 1.25 to 1.36 across the reaches (outfall 6.253 vs 4.606 m3/s) |
-| SWMM, design storm, design sizes | overtopping at 6 nodes, 230 m3 in total; water enters the COP freeboard in 11 of 11 reaches |
-| SWMM continuity error | design run: runoff -0.027%, routing -0.127%; largest magnitude over all 360 SWMM runs: 0.495% (test threshold 1%) |
+| SWMM, design storm, design sizes | overtopping at 6 nodes, 230 m3 in total; water enters the COP freeboard in 11 of 11 reaches. The volume depends on the rainfall block length: 1 m3 with 20-min blocks |
+| SWMM continuity error | design run: runoff -0.027%, routing -0.127%; largest magnitude over all 365 SWMM runs: 0.637% (test threshold 1%) |
 | Headroom of the design sizes | the first reach breaks a COP criterion at +1% intensity, the last at +17% |
 | 100-year storm | 11 of 11 reaches fail (max utilisation 1.39); SWMM overtopping 1647 m3; minimum rational upsizing: 11 reaches, +28% drain volume |
 | 10-year +92% (bounding climate case) | 11 of 11 reaches fail (max utilisation 1.92); SWMM overtopping 4690 m3; minimum rational upsizing: +62.9% drain volume |
@@ -35,7 +43,7 @@ All values below are generated from files in [`results/`](results/) by `scripts/
 | Highest outfall water level that keeps the COP freeboard | 3.82 m SHD, 0.18 m below the outfall ground; 2.36 m above today's highest predicted high water |
 | Sea at the outfall ground (sweep) | 4 reaches lose the freeboard, backwater 164 m up the main drain, SWMM +130 m3; no drain upsizing restores the freeboard; a pump of 4.69 m3/s with a 756 m3 sump behind a shut gate brings SWMM back to the free-outfall result |
 
-The main finding is the gap between the two methods, not the drain sizes. The COP rational method gives the smallest compliant sections. Under its own design storm, SWMM shows those sections running full and overtopping at a few nodes. That gap comes from assumptions the COP leaves open, explained in [SWMM check](#swmm-check).
+The main finding is the gap between the two methods, not the drain sizes. The design takes the smallest sections that meet the COP's rational-method checks. Under a design storm that this project built from the COP's rainfall curve, SWMM shows those sections running full and overtopping at a few nodes. The COP prescribes no storm profile and no SWMM parameters, so the gap measures those choices, not an error in the COP. See [SWMM check](#swmm-check), including how the result changes with the storm shape.
 
 ## How to run
 
@@ -117,17 +125,29 @@ SWMM peaks are higher than the rational Qr in every reach (ratio 1.25 to 1.36). 
 - **Runoff factor** = (SWMM peak runoff / peak rainfall rate on the area) / COP C. SWMM's losses (depression storage plus Green-Ampt infiltration in a clay-loam soil) remove less water at the peak than the COP coefficients imply. Range: 1.10 to 1.26. Event runoff coefficients in SWMM are 0.893 to 0.977, against COP C of 0.64 to 0.91.
 - In the network, routing through the drains attenuates and offsets the sub-catchment peaks, which fits the reach ratios lying between the sub-catchment extremes. Where a drain runs full, SWMM also caps the flow: `SWMM max y/D` reaches the full drain depth, and the excess overtops at the upstream node.
 - SWMM's peak velocity also exceeds the COP's 3.0 m/s limit in reach(es) M4. The rational check at normal depth does not show this.
-- A sandier soil (sandy loam, SWMM manual Table A.2) lowers the event runoff coefficient to 0.864 but barely moves the outfall peak (6.217 m3/s). Overtopping falls to 109 m3. Losses matter less than timing for these peaks.
+- A sandier soil (sandy loam, SWMM manual Table A.2) lowers the event runoff coefficient to 0.864 but barely moves the outfall peak (6.217 m3/s). Overtopping falls to 109 m3. So the soil type hardly matters for these peaks, because most of the area is paved. That does not make losses minor: in the table above the runoff factor is larger than the duration factor in 10 of 11 sub-catchments.
+
+**Storm shape.** The same drains and the same SWMM model, with only the 10-year storm changed ([`results/storm_shape_sensitivity.csv`](results/storm_shape_sensitivity.csv)):
+
+| Storm | Block (min) | Duration (min) | Peak (mm/hr) | SWMM / rational, reaches | SWMM / rational, outfall | SWMM overtopping | Reaches into the freeboard |
+|---|---|---|---|---|---|---|---|
+| alternating block | 5 | 120 | 215.6 | 1.25 to 1.36 | 1.36 | 6 nodes, 230 m3 | 11 / 11 |
+| alternating block | 10 | 120 | 192.7 | 1.18 to 1.31 | 1.31 | 3 nodes, 144 m3 | 11 / 11 |
+| alternating block | 15 | 120 | 173.9 | 1.07 to 1.27 | 1.25 | 3 nodes, 47 m3 | 9 / 11 |
+| alternating block | 20 | 120 | 157.9 | 0.97 to 1.23 | 1.17 | 1 nodes, 1 m3 | 5 / 11 |
+| uniform at the outfall's rational intensity | 5 | 20 | 161.8 | 0.99 to 1.23 | 1.18 | 1 nodes, 0 m3 | 6 / 11 |
+
+The alternating-block storms all come from the same rainfall curve and differ only in block length. The last row is the rational method's own assumption, steady uniform rain for a duration equal to tc (COP Cl. 7.1.4), at the outfall's intensity. There SWMM gives 1.18 times the rational flow at the outfall and 0 m3 of overtopping. So in these runs the overtopping comes with the short peak block, and what is left of the gap at the outfall comes from SWMM turning more of the rain into runoff than the COP coefficients do. Every other SWMM overtopping volume in this README uses the 5-minute blocks, the most severe of these storms. The coarser rows are not better storms: a block longer than a reach's tc averages away the intensity that reach is designed for.
 
 **SWMM-led upsizing (heuristic).** Repeatedly enlarging the most downstream failing reaches by one catalogue step, until SWMM shows no overtopping and no reach deeper than 0.85 D, takes 11 reaches and +28.7% drain volume for the design storm. The heuristic only targets depth: its final peak velocity is 3.00 m/s against the COP limit of 3.0 m/s. It is not proven minimal.
 
 ![SWMM vs rational](results/figures/swmm_vs_rational.png)
 
-Continuity: runoff -0.027% and flow routing -0.127% for the design run. Across all 360 SWMM runs the largest magnitude is 0.495% ([`results/swmm_run_log.json`](results/swmm_run_log.json)). The tests require below 1%.
+Continuity: runoff -0.027% and flow routing -0.127% for the design run. Across all 365 SWMM runs the largest magnitude is 0.637% ([`results/swmm_run_log.json`](results/swmm_run_log.json)). The tests require below 1%.
 
 ## Stress test
 
-Uplifts are applied multiplicatively to the 10-year IDF intensities. The +6% and +92% values are the two ends of the range the V3 news release gives for extreme *daily* rainfall in April and May. Applying a daily-rainfall change to short-duration intensities is this project's assumption. The upper end is treated as a bounding case, not a projection for design. The 100-year case uses the COP's own 100-year curve.
+Uplifts are applied multiplicatively to the 10-year IDF intensities. The +6% and +92% values are the two ends of the range the V3 news release gives for extreme *daily* rainfall in April and May. The V3 stakeholder report gives the upper value for the end of the century under the high emissions scenario. Applying a daily-rainfall change to short-duration intensities is this project's assumption. The upper end is treated as a bounding case, not a projection for design. The 100-year case uses the COP's own 100-year curve.
 
 | Scenario | Max utilisation (design sizes) | Reaches failing (rational) | SWMM overtopping (design sizes) | Minimum rational upsizing | SWMM overtopping after rational upsizing | SWMM-led greedy upsizing |
 |---|---|---|---|---|---|---|
@@ -178,7 +198,7 @@ Everything above assumes a free outfall. Here the water level at the outfall fol
 **Sea level at the outfall.**
 
 - **Tide:** MPA's predicted high and low waters for November and December 2026, as published on NEA's Tide Timings page: 236 values in metres above Chart Datum. The page does not name the station. The table itself is not in this repository, because NEA's website terms do not allow redistribution; [`data/tide_extract_mpa_2026-11_12.json`](data/tide_extract_mpa_2026-11_12.json) holds the statistics quoted here and the three predicted extremes around the highest high water, which are all the runs use. The highest predicted high water is 3.4 m CD (first on 2026-12-26 12:01, Singapore time assumed). The time-mean of the predicted curve is 1.9418 m CD, so that high water stands 1.458 m above the mean (the average predicted high water stands 0.865 m above it). Between predicted extremes the level follows a half cosine. SWMM gets the predicted curve around that high water as a TIMESERIES outfall, with high water at the centre of the storm's peak 5-minute block, i.e. storm peak and spring high water coincide.
-- **Sea-level rise**, added to the whole curve, one official figure per scenario, no interpolation: +0.7 m (CPCOP 0.7m RMSLR planning scenario), +1.15 m (V3 SSP5-8.5, 2100, top of likely range), +2.15 m (CPCOP 2.15m RMSLR planning scenario). The CPCOP gives no year for its two planning scenarios. The V3 figure is the top of the likely range at Sultan Shoal, the gauge with the highest projections (V3 Report for Stakeholders, Table 5.10, relative to 1995-2014). The same table gives a Singapore average (median of six gauges) of 0.79 m for SSP5-8.5 by 2100, and 2.12 m as the top of the SSP5-8.5 likely range at Sultan Shoal by 2150.
+- **Sea-level rise**, added to the whole curve, one official figure per scenario, no interpolation: +0.7 m (CPCOP 0.7m RMSLR planning scenario), +1.15 m (V3 SSP5-8.5, 2100, top of likely range), +2.15 m (CPCOP 2.15m RMSLR planning scenario). The CPCOP gives no year for its two planning scenarios. The V3 figure is the top of the likely range at Sultan Shoal, the gauge with the highest projections (V3 Report for Stakeholders, Table 5.10, relative to 1995-2014). The same table gives a Singapore average (mean of the six gauge medians) of 0.79 m for SSP5-8.5 by 2100, and 2.12 m as the top of the SSP5-8.5 likely range at Sultan Shoal by 2150.
 - **Outfall:** open (the tide enters the drains, which start filled to the tide level) or with a flap gate (the drains start empty and discharge only when they stand above the sea).
 - **Not included:** storm surge and waves. PUB's extreme sea levels for the CPCOP, which add surge, are still under review (CPCOP Cl. 4.3, footnote). Official statements put the combined level at up to 5 m above today's mean sea level with storm surge and high tide (MSE, 2026). Under assumptions A1 and A2 that is above the ground at 7 of the 12 nodes of this catchment: a coastal protection question, not a drain one.
 
@@ -271,9 +291,9 @@ These are screening estimates on a synthetic catchment, not designs.
 | 100-yr storm, COP Appendix 4 curve | design | 6.64 | 17684 | 315 | 1329 | 2728 | 3897 |
 | 100-yr storm, COP Appendix 4 curve | rational upsizing | 8.75 | 18962 | 251 | 1069 | 2294 | 3413 |
 
-   For scale only, COP Cl. 10.1(a), written for pumped drainage of underground facilities and not for estate outfalls, would ask 5.25 m3/s for this 12.6 ha catchment. SWMM check, design storm, sea held at the outfall ground behind a shut flap gate: with no pump, overtopping rises by 131 m3. With a pump of 4.688 m3/s (75% of peak inflow) and a 756 m3 sump (732 m2 over 1.033 m), it changes by -5 m3 and no node's maximum level rises by more than 0.002 m: the free-outfall result is restored. Pump head, start-up and standby pumps are not modelled.
+   For scale only, COP Cl. 10.1(a), written for pumped drainage of underground facilities and not for estate outfalls, would ask 5.25 m3/s for this 12.6 ha catchment. Cl. 10.1(d) would also ask for a sump that holds at least three hours of extreme rainfall from the whole catchment, far more than the sump below, which only shaves the peak of one storm. SWMM check, design storm, sea held at the outfall ground behind a shut flap gate: with no pump, overtopping rises by 131 m3. With a pump of 4.688 m3/s (75% of peak inflow) and a 756 m3 sump (732 m2 over 1.033 m), it changes by -5 m3 and no node's maximum level rises by more than 0.002 m: the free-outfall result is restored. Pump head, start-up and standby pumps are not modelled.
 
-**Joint probability.** Every run puts the storm peak on the highest predicted high water of the two months. The COP does not specify a tailwater for drain design, and the CPCOP's extreme sea levels, which would carry the joint probability of surge and tide, are not yet published. A design storm arriving exactly at the year's highest spring tide is much rarer than the storm alone, so for the tide itself the pairing is conservative. Storm surge, which would raise the sea, is left out, and the V3 rise is counted from its 1995-2014 baseline on top of 2026 predictions, which double-counts the rise since then. These runs locate the threshold. They do not say how often it is crossed.
+**Joint probability.** Every run puts the storm peak on the highest predicted high water of the two months. The COP does not specify a tailwater for drain design, and the CPCOP's extreme sea levels, which would carry the joint probability of surge and tide, are not yet published. A design storm arriving exactly at the highest predicted tide of two months is much rarer than the storm alone, so for the tide itself the pairing is conservative. Storm surge, which would raise the sea, is left out, and the V3 rise is counted from its 1995-2014 baseline on top of 2026 predictions, which double-counts the rise since then. These runs locate the threshold. They do not say how often it is crossed.
 
 ## Method
 
@@ -298,7 +318,7 @@ These are screening estimates on a synthetic catchment, not designs.
 - **SWMM hydrology** (sources in [docs/sources.md](docs/sources.md)): percent impervious = roads 100%, urban plots 90%, vegetated 0%. Overland flow length is 30 to 60 m depending on land use, and width = area / length. N-imperv 0.011, N-perv 0.15 (SWMM manual Table A.6). Depression storage 1.27 / 2.54 mm (lower end of Table A.5). %Zero-Imperv 25. Green-Ampt clay loam from Table A.2: suction 210.1 mm, Ksat 1.016 mm/hr, initial deficit 0.154. None of this is calibrated.
 - **Climate uplift**: one multiplier on every duration, taken from the range given for extreme *daily* rainfall (see Stress test).
 - **Datum** (tide runs): A1, outfall ground at the COP minimum platform level for the southern coast; A2, mean of the predicted tide at SHD zero. Both are assumptions, covered by the sensitivity runs and the sweep (see [Tide and sea-level rise](#tide-and-sea-level-rise-at-the-outfall)).
-- **Outfall setting**: the drains discharge straight to the sea, as for a drain outfall under COP Cl. 4.11, which also requires the outfall to discharge below the low tide level. A canal or reservoir between the estate and the sea is not modelled.
+- **Outfall setting**: the drains discharge straight to the sea, as for a drain outfall under COP Cl. 4.11, which also requires the outfall to discharge below the low tide level. The modelled outfall does not meet that clause: under A1 its invert is at 2.80 m SHD, above today's highest predicted high water. That is one reason why the tide has no effect at the base assumption. A submerged, encased outfall and its head losses are not modelled. A canal or reservoir between the estate and the sea is not modelled.
 
 ## Limitations
 
@@ -332,7 +352,7 @@ docs/        README template and sources with clause references
 
 ## Tests
 
-`pytest` runs 124 tests offline. They cover:
+`pytest` runs offline. The tests cover:
 
 - Manning and continuity invariants: capacity monotonic in width, depth and slope, Q = V A, and normal depth as the inverse of Manning.
 - Rational-method arithmetic.
@@ -340,6 +360,7 @@ docs/        README template and sources with clause references
 - tc convergence, with each residual re-checked independently.
 - Smallest-section optimality and COP criteria on every reach.
 - The alternating-block window property.
+- The headline SWMM volumes: the stress storms, the storm-shape runs, the sea at the outfall ground and the pump check are re-run and compared with the committed results.
 - SWMM continuity below 1%, and a re-run of the SWMM design model checked against the committed results.
 - Upsizing never shrinks a section and restores compliance.
 - Tide and sea level: the official figures pinned to their sources, datum conversions, the tide interpolation and exact time-mean (on a made-up table), the committed tide extract (compared with the full table only where a local copy exists, so not in CI), the storm-aligned boundary, and that a sea below the outfall invert gives exactly the free-outfall SWMM result while a flap gate stops all backflow.
@@ -347,7 +368,7 @@ docs/        README template and sources with clause references
 - Pump and sump: the mass curve against closed-form results, and a SWMM run with a pump.
 - README numbers checked against `results/`.
 
-**Mutation test of the tests** ([`mutation/run_mutants.py`](mutation/run_mutants.py), report in [`results/mutation_report.json`](results/mutation_report.json)). The script plants 46 deliberate bugs, one at a time, in a scratch copy of the repo: 20 in the drain design and 26 in the tide and sea-level code. It first checks that the unmodified suite passes and that every mutant compiles. For the drain design, the first round killed 18 of 20 mutants. The survivors were M13 (minimum self-cleansing velocity not checked), M15 (drain may start above the inverts flowing into it). The second survived because that level constraint never binds in this network. Tests were then added that check each section criterion flag on its own and force the level constraint to bind. The tide and sea-level mutants joined in round 3, where the tests as first written killed 24 of 26. Survivors: T15 (upsizing keeps the old inverts (a deeper drain's cope rises above ground)), T16 (backwater extent counts stations that are not raised). The first was masked: the search re-checks its final network with the correct inverts, so a wrong trial still ended as "infeasible". Nothing recounted the backwater extent from the profiles, so the second went unseen. Tests were then added that require a failed search to report no enlargement and to match a re-run, that recount the extent station by station, and that recompute every committed sweep row. In the same round the design mutant for the SWMM conduit roughness was reported invalid rather than run: the new sump outlet repeats the expression it replaces, so its snippet now names the network conduit line. In the latest round (round 5, 124 tests) the suite killed **46 of 46**: 20 of 20 in the drain design, 26 of 26 in the tide and sea-level code. Survivors: none.
+**Mutation test of the tests** ([`mutation/run_mutants.py`](mutation/run_mutants.py), report in [`results/mutation_report.json`](results/mutation_report.json)). The script plants 46 deliberate bugs, one at a time, in a scratch copy of the repo: 20 in the drain design and 26 in the tide and sea-level code. It first checks that the unmodified suite passes and that every mutant compiles. For the drain design, the first round killed 18 of 20 mutants. The survivors were M13 (minimum self-cleansing velocity not checked), M15 (drain may start above the inverts flowing into it). The second survived because that level constraint never binds in this network. Tests were then added that check each section criterion flag on its own and force the level constraint to bind. The tide and sea-level mutants joined in round 3, where the tests as first written killed 24 of 26. Survivors: T15 (upsizing keeps the old inverts (a deeper drain's cope rises above ground)), T16 (backwater extent counts stations that are not raised). The first was masked: the search re-checks its final network with the correct inverts, so a wrong trial still ended as "infeasible". Nothing recounted the backwater extent from the profiles, so the second went unseen. Tests were then added that require a failed search to report no enlargement and to match a re-run, that recount the extent station by station, and that recompute every committed sweep row. In the same round the design mutant for the SWMM conduit roughness was reported invalid rather than run: the new sump outlet repeats the expression it replaces, so its snippet now names the network conduit line. In the latest round (round 5, 124 tests) the suite killed **46 of 46**: 20 of 20 in the drain design, 26 of 26 in the tide and sea-level code. Survivors: none. Tests, and the storm-shape code, added after that round are not covered by the report.
 
 ## Sources
 

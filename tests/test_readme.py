@@ -100,9 +100,19 @@ def test_disclaimer_near_top():
         assert phrase.lower() in head.lower(), phrase
 
 
+# one or more separators, so that JSON-escaped backslashes are caught too
+LOCAL_PATH = re.compile(r"[A-Za-z]:[\\/]+Users|/[a-z]/Users|/(?:home|Users)/\w+|AppData"
+                        r"|api[_-]?key|password", re.I)
+
+
+@pytest.mark.parametrize("text", ["C:\\Users\\me", "C:\\\\Users\\\\me", "C:/Users/me", "/c/Users/me",
+                                  "/mnt/c/Users/me", "/Users/me/x", "/home/me", "x\\AppData\\y"])
+def test_local_path_pattern_catches_each_form(text):
+    assert LOCAL_PATH.search(text)
+
+
 def test_no_local_paths_or_secrets_committed():
-    bad = re.compile(r"[A-Za-z]:\\Users|[A-Za-z]:/Users|/home/\w+|AppData|api[_-]?key|password",
-                     re.I)
+    bad = LOCAL_PATH
     for p in REPO.rglob("*"):
         if any(part in {".venv", ".git", "__pycache__", ".pytest_cache", "_work"} for part in p.parts):
             continue
@@ -110,3 +120,18 @@ def test_no_local_paths_or_secrets_committed():
             if p.name == "test_readme.py":
                 continue
             assert not bad.search(p.read_text(encoding="utf-8", errors="replace")), p
+
+
+def test_storm_shape_claims_hold():
+    """The first screen says the SWMM gap is a matter of storm shape, and the
+    storm-shape section says what the runs show - check the direction."""
+    rows = read_csv("storm_shape_sensitivity.csv")
+    blocks, uniform = rows[:-1], rows[-1]
+    vol = [float(r["flood_volume_m3"]) for r in blocks]
+    assert vol[0] == max(float(r["flood_volume_m3"]) for r in rows)
+    assert all(b < a for a, b in zip(vol, vol[1:]))
+    assert float(uniform["flood_volume_m3"]) < 1
+    assert 1 < float(uniform["outfall_ratio"]) < float(blocks[0]["outfall_ratio"])
+    subs = read_csv("subcatchment_swmm_vs_rational.csv")
+    larger = sum(float(r["runoff_factor"]) > float(r["duration_factor"]) for r in subs)
+    assert larger == read_json("swmm_summary.json")["n_subs_runoff_factor_larger"] > len(subs) / 2

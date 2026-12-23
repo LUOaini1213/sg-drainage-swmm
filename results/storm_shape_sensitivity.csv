@@ -1,0 +1,6 @@
+storm,block_min,duration_min,peak_mm_hr,swmm_over_rational_min,swmm_over_rational_max,outfall_swmm_peak_m3s,outfall_ratio,flood_volume_m3,n_flooded_nodes,n_reaches_into_freeboard
+alternating block,5,120,215.6,1.252,1.357,6.253,1.357,230,6,11
+alternating block,10,120,192.7,1.184,1.31,6.035,1.31,144,3,11
+alternating block,15,120,173.9,1.07,1.267,5.777,1.254,47,3,9
+alternating block,20,120,157.9,0.971,1.234,5.408,1.174,1,1,5
+uniform at the outfall's rational intensity,5,20,161.8,0.991,1.234,5.443,1.182,0,1,6

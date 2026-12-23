@@ -16,6 +16,9 @@ RESULTS = REPO / "results"
 
 STORM_DURATION_MIN = 120
 STORM_DT_MIN = 5
+# Block lengths of the storm-shape sensitivity (the COP prescribes no storm
+# profile, so the block length is this project's choice).
+STORM_SHAPE_BLOCKS_MIN = (5, 10, 15, 20)
 
 # Stress scenarios.  Uplift values are the two ends of the range quoted for
 # extreme daily rainfall in the Third National Climate Change Study (V3),
@@ -63,17 +66,23 @@ def write_json(path: Path, obj) -> None:
         f.write("\n")
 
 
-def run_swmm(net, secs, T, uplift, name, model_dir: Path | None, hydro_override=None):
+def run_swmm(net, secs, T, uplift, name, model_dir: Path | None, hydro_override=None,
+             hyeto: tuple[list[float], int] | None = None):
     """Write the .inp (kept under results/models if model_dir given) and run
-    it in a temporary directory so .rpt/.out never land in the repo."""
+    it in a temporary directory so .rpt/.out never land in the repo.
+    ``hyeto`` = (block intensities in mm/hr, block length in min) replaces the
+    standard alternating-block storm."""
     inv = rational.inverts(net, secs)
-    hy = hyetograph.alternating_block(T, STORM_DURATION_MIN, STORM_DT_MIN, uplift)
+    if hyeto is None:
+        hy, dt_min = hyetograph.alternating_block(T, STORM_DURATION_MIN, STORM_DT_MIN, uplift), STORM_DT_MIN
+    else:
+        hy, dt_min = hyeto
     saved = None
     if hydro_override:
         saved = dict(swmm_model.HYDROLOGY)
         swmm_model.HYDROLOGY.update(hydro_override)
     try:
-        text = swmm_model.build_inp(net, secs, inv, hy, STORM_DT_MIN,
+        text = swmm_model.build_inp(net, secs, inv, hy, dt_min,
                                     f"sg-drainage-swmm scenario {name}")
     finally:
         if saved is not None:
@@ -92,6 +101,40 @@ def run_swmm(net, secs, T, uplift, name, model_dir: Path | None, hydro_override=
     RUN_LOG.append({"name": name, "runoff": res.runoff_continuity_pct,
                     "routing": res.routing_continuity_pct})
     return res, inv, hy
+
+
+def storm_shapes(T: int, design: list[rational.ReachResult]) -> list[dict]:
+    """Storms for the storm-shape sensitivity: the alternating-block storm at
+    several block lengths, and the uniform storm the rational method assumes
+    at the outfall (COP Cl. 7.1.4: steady, uniform rainfall for a duration
+    equal to tc), rounded up to whole blocks."""
+    out = [{"storm": "alternating block", "block_min": dt, "duration_min": STORM_DURATION_MIN,
+            "hyeto": hyetograph.alternating_block(T, STORM_DURATION_MIN, dt)}
+           for dt in STORM_SHAPE_BLOCKS_MIN]
+    of = design[-1]
+    n = math.ceil(of.tc_min / STORM_DT_MIN)
+    out.append({"storm": "uniform at the outfall's rational intensity", "block_min": STORM_DT_MIN,
+                "duration_min": n * STORM_DT_MIN, "hyeto": [of.intensity_mm_hr] * n})
+    return out
+
+
+def storm_shape_sensitivity(net, secs, T: int, design: list[rational.ReachResult]) -> list[dict]:
+    rows = []
+    for sh in storm_shapes(T, design):
+        res, _, hy = run_swmm(net, secs, T, 0.0, f"storm_shape_{sh['storm'].split()[0]}_{sh['block_min']}min",
+                              None, hyeto=(sh["hyeto"], sh["block_min"]))
+        f = swmm_failures(net, res, secs)
+        ratios = [res.links[r.reach]["max_flow"] / r.q_m3s for r in design]
+        rows.append({"storm": sh["storm"], "block_min": sh["block_min"],
+                     "duration_min": sh["duration_min"], "peak_mm_hr": round(max(hy), 1),
+                     "swmm_over_rational_min": round(min(ratios), 3),
+                     "swmm_over_rational_max": round(max(ratios), 3),
+                     "outfall_swmm_peak_m3s": res.links[design[-1].reach]["max_flow"],
+                     "outfall_ratio": round(ratios[-1], 3),
+                     "flood_volume_m3": f["flood_volume_m3"],
+                     "n_flooded_nodes": len(f["flooded_nodes"]),
+                     "n_reaches_into_freeboard": len(f["reaches_into_freeboard"])})
+    return rows
 
 
 def swmm_failures(net, res, secs) -> dict:
@@ -296,7 +339,11 @@ def main(write_figures: bool = True) -> dict:
                        "runoff_continuity_error_pct": soil_res.runoff_continuity_pct,
                        "routing_continuity_error_pct": soil_res.routing_continuity_pct},
         "warnings": base_res.warnings,
+        "n_subs_runoff_factor_larger": sum(r["runoff_factor"] > r["duration_factor"] for r in sub_rows),
     }
+    shape = storm_shape_sensitivity(net, secs, T_design, design)
+    write_csv(RESULTS / "storm_shape_sensitivity.csv", shape)
+    swmm_sum["storm_shape"] = {"base": shape[0], "coarsest_block": shape[-2], "uniform": shape[-1]}
 
     # SWMM-led greedy upsizing of the design for the design storm
     swmm_secs, swmm_log = swmm_greedy_upsize(net, secs, T_design, 0.0)

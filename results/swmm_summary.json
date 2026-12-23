@@ -85,6 +85,48 @@
     "WARNING 02: maximum depth increased for Node J3",
     "WARNING 02: maximum depth increased for Node J4"
   ],
+  "n_subs_runoff_factor_larger": 10,
+  "storm_shape": {
+    "base": {
+      "storm": "alternating block",
+      "block_min": 5,
+      "duration_min": 120,
+      "peak_mm_hr": 215.6,
+      "swmm_over_rational_min": 1.252,
+      "swmm_over_rational_max": 1.357,
+      "outfall_swmm_peak_m3s": 6.253,
+      "outfall_ratio": 1.357,
+      "flood_volume_m3": 230.0,
+      "n_flooded_nodes": 6,
+      "n_reaches_into_freeboard": 11
+    },
+    "coarsest_block": {
+      "storm": "alternating block",
+      "block_min": 20,
+      "duration_min": 120,
+      "peak_mm_hr": 157.9,
+      "swmm_over_rational_min": 0.971,
+      "swmm_over_rational_max": 1.234,
+      "outfall_swmm_peak_m3s": 5.408,
+      "outfall_ratio": 1.174,
+      "flood_volume_m3": 1.0,
+      "n_flooded_nodes": 1,
+      "n_reaches_into_freeboard": 5
+    },
+    "uniform": {
+      "storm": "uniform at the outfall's rational intensity",
+      "block_min": 5,
+      "duration_min": 20,
+      "peak_mm_hr": 161.8,
+      "swmm_over_rational_min": 0.991,
+      "swmm_over_rational_max": 1.234,
+      "outfall_swmm_peak_m3s": 5.443,
+      "outfall_ratio": 1.182,
+      "flood_volume_m3": 0.0,
+      "n_flooded_nodes": 1,
+      "n_reaches_into_freeboard": 6
+    }
+  },
   "greedy_upsizing_design_storm": {
     "rounds": 17,
     "changed": {

@@ -123,6 +123,18 @@ def table_subcatchments() -> str:
                       "SWMM peak (m3/s)", "Ratio", "Duration factor", "Runoff factor"], rows)
 
 
+def table_storm_shape() -> str:
+    rows = []
+    for r in _csv("storm_shape_sensitivity"):
+        rows.append([r["storm"], r["block_min"], r["duration_min"], f"{float(r['peak_mm_hr']):.1f}",
+                     f"{float(r['swmm_over_rational_min']):.2f} to {float(r['swmm_over_rational_max']):.2f}",
+                     f"{float(r['outfall_ratio']):.2f}",
+                     f"{r['n_flooded_nodes']} nodes, {float(r['flood_volume_m3']):.0f} m3",
+                     f"{r['n_reaches_into_freeboard']} / {len(_csv('design_table'))}"])
+    return _md_table(["Storm", "Block (min)", "Duration (min)", "Peak (mm/hr)", "SWMM / rational, reaches",
+                      "SWMM / rational, outfall", "SWMM overtopping", "Reaches into the freeboard"], rows)
+
+
 def table_stress() -> str:
     s = _load("stress_summary")["scenarios"]
     rows = []
@@ -314,6 +326,7 @@ TABLES = {
     "design": table_design,
     "swmm": table_swmm,
     "subcatchments": table_subcatchments,
+    "storm_shape": table_storm_shape,
     "stress": table_stress,
     "upsizing": table_upsizing,
     "first_failure": table_first_failure,
